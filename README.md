@@ -79,6 +79,8 @@ The scripts are PowerShell and were written on Windows. The tests need Node 22 o
 | `.\test.ps1 chrome` | The same for one browser: `brave`, `chrome`, `edge` or `firefox`. |
 | `.\package-chromium.ps1` | Packs the Chrome Web Store upload into `store\`. |
 | `.\sign-firefox.ps1` | Gets the Firefox build signed by Mozilla as an unlisted add-on. |
+| `.\tools\make-store-images.ps1` | Redraws the Chrome Web Store screenshots and promo tiles from the current build, in English and Traditional Chinese. |
+| `.\tools\make-promo-video.ps1` | Records the promo video (`store\video\sweep-demo.mp4`) and its background music from the current build. |
 
 The end-to-end tests drive real browsers with throwaway profiles in the system temp folder, so your own browsing data is never touched. The test sites are answered locally and nothing goes to the network, apart from one check that reads the public release list for the update feature.
 
@@ -92,7 +94,7 @@ Browsers only tell an extension that they have started when it is properly insta
 | `manifest.chromium.json`, `manifest.firefox.json` | One manifest per build. |
 | `tests\unit\`, `tests\e2e\` | Unit tests and end-to-end tests. |
 | `store\` | Chrome Web Store listing text, images and the privacy policy. |
-| `tools\` | The script that draws the icons. |
+| `tools\` | Scripts that draw the icons, the store images and the promo video. |
 
 ## Licence
 

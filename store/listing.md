@@ -13,6 +13,8 @@
 | `images\zh_TW\1-popup.png`、`2-settings.png`、`3-dark.png` | 繁體中文截圖，1280×800 |
 | `images\en\promo-small-440x280.png`、`images\zh_TW\promo-small-440x280.png` | 小型宣傳圖，440×280（選填） |
 | `images\en\promo-marquee-1400x560.png`、`images\zh_TW\promo-marquee-1400x560.png` | 大型宣傳圖，1400×560（選填） |
+| `video\sweep-demo.mp4` | 宣傳影片，1280×720，約 28 秒，含背景音樂 |
+| `video\sweep-music.wav` | 影片的背景音樂（原創，由程式產生） |
 | `privacy-policy.md` | 隱私權政策全文，需要放到一個公開網址 |
 
 128×128 的商店圖示已經在壓縮檔裡，不用另外上傳。
@@ -88,13 +90,13 @@ Sweep 沒有帳號、沒有分析追蹤、沒有廣告，設定只存在你的�
 
 **Language（語言）**：`English`。
 
-**Screenshots（截圖）**：上傳 `images\en\` 裡的三張。新增了繁體中文的話，在該語言下上傳 `images\zh_TW\` 的三張。
+**Screenshots（截圖）**：上傳 `images\en\` 裡的三張。介面改過之後，執行 `..\tools\make-store-images.ps1` 從目前的版本重新產生所有截圖和宣傳圖（英文和繁體中文），再到後台把舊的換掉。新增了繁體中文的話，在該語言下上傳 `images\zh_TW\` 的三張。
 
 **Small promo tile（小型宣傳圖）**：選填，上傳 `promo-small-440x280.png`。公開上架時建議放，商店的搜尋結果和分類頁會用到它。
 
 **Marquee promo tile（大型宣傳圖）**：選填，上傳 `promo-marquee-1400x560.png`。只有擴充功能被商店選為精選時才會用到。
 
-**Localised promo video（宣傳影片）**：選填，只接受 YouTube 連結。把 `video\sweep-demo.mp4` 上傳到 YouTube（可見度選「公開」或「不公開」都可以，不能選「私人」），再把影片網址貼進來。
+**Localised promo video（宣傳影片）**：選填，只接受 YouTube 連結。把 `video\sweep-demo.mp4` 上傳到 YouTube（可見度選「公開」或「不公開」都可以，不能選「私人」），再把影片網址貼進來。影片和背景音樂用 `..\tools\make-promo-video.ps1` 從目前的版本重新產生；換了影片就要重新上傳到 YouTube，並更新這裡的網址。
 
 **Support URL（支援網址）**：選填。公開上架時建議填，讓使用者有地方回報問題：
 

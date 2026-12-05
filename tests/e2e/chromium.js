@@ -13,12 +13,13 @@ const PORT = 9351;
 // With `preinstalled`, nothing is loaded: the profile must already have Sweep
 // installed through "Load unpacked", and the driver only attaches to it. That
 // is the one setup where runtime.onStartup really fires.
-module.exports = async function launchChromium({ exe, extDir, profileDir, preinstalled = false }) {
+module.exports = async function launchChromium({ exe, extDir, profileDir, preinstalled = false, args = [] }) {
   // Google Chrome no longer honours --load-extension, so the extension is loaded
   // with the DevTools command Extensions.loadUnpacked. That command only exists
   // on the pipe transport, so the browser gets a pipe (fds 3 and 4) for loading
   // and the usual port for everything else.
-  const common = [`--user-data-dir=${profileDir}`, `--remote-debugging-port=${PORT}`, '--no-first-run', '--no-default-browser-check'];
+  // `args`: extra command-line switches, such as --lang for another UI language.
+  const common = [`--user-data-dir=${profileDir}`, `--remote-debugging-port=${PORT}`, '--no-first-run', '--no-default-browser-check', ...args];
   let proc;
   if (preinstalled) {
     proc = spawn(exe, [...common, 'about:blank'], { stdio: 'ignore' });
