@@ -24,7 +24,7 @@
     }
   },
   "background": {
-    "scripts": ["clean.js", "background.js"]
+    "scripts": ["clean.js", "sync.js", "background.js"]
   },
   "options_ui": {
     "page": "options.html",

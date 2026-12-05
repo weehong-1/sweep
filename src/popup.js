@@ -24,7 +24,7 @@ const els = {
 };
 
 let state = { range: 'all', types: {} };
-let extras = { whitelist: [], useWhitelist: false, keepWhatsApp: false, keepTelegram: false, autoClean: false, updateCheck: false };
+let extras = { whitelist: [], useWhitelist: false, autoClean: false, updateCheck: false };
 let doneTimer = 0;
 
 // Browser update check: the last answer from SweepUpdate.check() (or { error: true }),
@@ -34,7 +34,7 @@ let update = null;
 let updateSupported = true;
 let announceUpdate = false;
 
-// The row of small buttons under the time range: whitelist, WhatsApp, Telegram, auto-clean, update check.
+// The row of small buttons under the time range: whitelist, auto-clean, update check.
 const quick = document.getElementById('quick');
 
 function icon(name) {
@@ -413,16 +413,6 @@ function renderQuick() {
       if (extras.useWhitelist && extras.whitelist.length === 0) api.runtime.openOptionsPage();
     },
   });
-  for (const [key, iconName] of [['keepWhatsApp', 'chat'], ['keepTelegram', 'plane']]) {
-    add({
-      key,
-      iconName,
-      label: t(Sweep.KEEP_SITES_SUPPORTED ? key : 'keepSitesNoteFirefox'),
-      on: extras[key],
-      disabled: !Sweep.KEEP_SITES_SUPPORTED,
-      onClick: toggle(key),
-    });
-  }
   add({
     key: 'autoClean',
     iconName: 'repeat',
@@ -538,7 +528,7 @@ api.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   let changed = false;
   let updateSwitched = false;
-  for (const key of ['useWhitelist', 'keepWhatsApp', 'keepTelegram', 'autoClean', 'updateCheck']) {
+  for (const key of ['useWhitelist', 'autoClean', 'updateCheck']) {
     if (!changes[key]) continue;
     const value = changes[key].newValue === true;
     if (extras[key] === value) continue; // this popup made the change itself
@@ -573,7 +563,7 @@ Sweep.loadSettings().then(
   (settings) => {
     state = { range: settings.range, types: settings.types };
     keep = settings.keep;
-    extras = { whitelist: settings.whitelist, useWhitelist: settings.useWhitelist, keepWhatsApp: settings.keepWhatsApp, keepTelegram: settings.keepTelegram, autoClean: settings.autoClean, updateCheck: settings.updateCheck };
+    extras = { whitelist: settings.whitelist, useWhitelist: settings.useWhitelist, autoClean: settings.autoClean, updateCheck: settings.updateCheck };
     renderRange();
     renderQuick();
     renderTypes();

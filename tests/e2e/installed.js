@@ -132,7 +132,7 @@ async function check() {
   console.log(`\n${name}: ${d.label}, Sweep installed as ${d.extensionId}`);
 
   // --- arrange: auto-clean on, everything ticked, test data present ---
-  const saved = await saveSettings(d, { whitelist: 'keep.test', autoClean: true, keepWhatsApp: false, keepTelegram: false });
+  const saved = await saveSettings(d, { whitelist: 'keep.test', autoClean: true });
   record('auto-clean switched on in settings', saved.stored.autoClean === true && !saved.isError, saved.status);
   await usePopup(d, { range: 'all', tickAll: true, run: false });
   await seed(d, SITES);

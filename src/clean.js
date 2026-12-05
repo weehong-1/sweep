@@ -72,16 +72,25 @@
     'cookies', 'localStorage', 'indexedDB', 'serviceWorkers', 'fileSystems', 'cacheStorage',
   ]);
 
-  // WhatsApp Web and Telegram Web keep their session keys in IndexedDB and
-  // local storage on these hosts; clearing them means signing in again.
-  // Chromium can leave one origin out of a removal. Firefox cannot (its API
-  // only takes a list of hosts to clear, and an extension cannot list every
-  // host that has storage), so these options are Chromium-only.
-  const KEEP_SITES = {
-    keepWhatsApp: ['web.whatsapp.com'],
-    keepTelegram: ['web.telegram.org'],
-  };
-  const KEEP_SITES_SUPPORTED = !IS_FIREFOX;
+  // Sites people commonly want to stay signed in to, offered on the settings
+  // page as one-click whitelist entries.
+  // Most keep their sign-in in cookies, which the whitelist keeps for the whole
+  // domain in every browser. WhatsApp Web and Telegram Web keep it in IndexedDB
+  // and local storage on one exact host; only Chromium can leave one origin's
+  // storage out of a removal (Firefox's whitelist covers cookies alone), so
+  // those two are offered in Chromium only.
+  const SUGGESTED_SITES = [
+    { name: 'Google', host: 'google.com' },
+    { name: 'GitHub', host: 'github.com' },
+    { name: 'ChatGPT', host: 'chatgpt.com' },
+    { name: 'Claude', host: 'claude.ai' },
+    { name: 'WhatsApp Web', host: 'web.whatsapp.com', storage: true },
+    { name: 'Telegram Web', host: 'web.telegram.org', storage: true },
+  ].filter((site) => !(IS_FIREFOX && site.storage));
+
+  // Up to 1.0.2 these two had switches of their own (`keepWhatsApp`,
+  // `keepTelegram`), which were whitelist entries in all but name.
+  const LEGACY_SWITCHES = { keepWhatsApp: 'web.whatsapp.com', keepTelegram: 'web.telegram.org' };
 
   // Firefox only: needed to list cookie hosts so whitelisted ones can be skipped.
   const COOKIE_PERMISSIONS = { permissions: ['cookies'], origins: ['<all_urls>'] };
@@ -94,13 +103,17 @@
   }
 
   async function loadSettings() {
-    const stored = await api.storage.local.get(['range', 'types', 'autoClean', 'updateCheck', 'whitelist', 'useWhitelist', 'keep', ...Object.keys(KEEP_SITES)]);
+    const stored = await api.storage.local.get(['range', 'types', 'autoClean', 'updateCheck', 'whitelist', 'useWhitelist', 'keep', ...Object.keys(LEGACY_SWITCHES)]);
     const types = {};
     for (const type of TYPES) {
       const saved = stored.types?.[type.id];
       types[type.id] = typeof saved === 'boolean' ? saved : type.on;
     }
-    const whitelist = Array.isArray(stored.whitelist) ? stored.whitelist : [];
+    let whitelist = Array.isArray(stored.whitelist) ? stored.whitelist : [];
+    // The list can be switched off without deleting it. Settings saved before
+    // the switch existed count as on when they have a list.
+    let useWhitelist = typeof stored.useWhitelist === 'boolean' ? stored.useWhitelist : whitelist.length > 0;
+    ({ whitelist, useWhitelist } = await migrateLegacySwitches(stored, whitelist, useWhitelist));
     // Per-item keep lists: { typeId: [host, ...] }.
     const keep = {};
     for (const type of TYPES) {
@@ -115,24 +128,34 @@
       // Off unless asked for: it is the only feature that uses the network (see update.js).
       updateCheck: stored.updateCheck === true,
       whitelist,
-      // The list can be switched off without deleting it. Settings saved before
-      // the switch existed count as on when they have a list.
-      useWhitelist: typeof stored.useWhitelist === 'boolean' ? stored.useWhitelist : whitelist.length > 0,
-      keepWhatsApp: KEEP_SITES_SUPPORTED && stored.keepWhatsApp === true,
-      keepTelegram: KEEP_SITES_SUPPORTED && stored.keepTelegram === true,
+      useWhitelist,
     };
   }
 
-  // The user's whitelist (when switched on) plus any built-in hosts that are switched on.
-  function protectedHosts(settings) {
-    const hosts = settings.useWhitelist ? [...settings.whitelist] : [];
-    if (KEEP_SITES_SUPPORTED) {
-      for (const [key, siteHosts] of Object.entries(KEEP_SITES)) {
-        if (!settings[key]) continue;
-        for (const host of siteHosts) if (!hosts.includes(host)) hosts.push(host);
-      }
+  // Moves the old WhatsApp / Telegram switches into the whitelist, once. A
+  // switch that was on becomes an entry, and the whitelist is switched on for
+  // it unless the user had switched off a list of other sites: turning that
+  // back on would spare cookies they chose to clear. Firefox never stored the
+  // switches as on, so there they are only removed.
+  async function migrateLegacySwitches(stored, whitelist, useWhitelist) {
+    const keys = Object.keys(LEGACY_SWITCHES).filter((key) => key in stored);
+    if (!keys.length) return { whitelist, useWhitelist };
+    const added = keys
+      .filter((key) => !IS_FIREFOX && stored[key] === true)
+      .map((key) => LEGACY_SWITCHES[key])
+      .filter((host) => !whitelist.includes(host));
+    if (added.length) {
+      useWhitelist = useWhitelist || whitelist.length === 0;
+      whitelist = [...whitelist, ...added];
+      await api.storage.local.set({ whitelist, useWhitelist });
     }
-    return hosts;
+    await api.storage.local.remove(keys);
+    return { whitelist, useWhitelist };
+  }
+
+  // The user's whitelist, when switched on.
+  function protectedHosts(settings) {
+    return settings.useWhitelist ? [...settings.whitelist] : [];
   }
 
   function saveSettings(partial) {
@@ -425,8 +448,7 @@
     TYPES,
     RANGES,
     COOKIE_PERMISSIONS,
-    KEEP_SITES,
-    KEEP_SITES_SUPPORTED,
+    SUGGESTED_SITES,
     t,
     isBlocked,
     loadSettings,

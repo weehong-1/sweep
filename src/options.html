@@ -34,32 +34,16 @@
   <section class="card">
     <label class="switch-row">
       <span class="txt">
-        <strong data-i18n="keepWhatsApp"></strong>
-        <span class="note" id="keepWhatsAppNote"></span>
-      </span>
-      <input id="keepWhatsApp" type="checkbox" class="switch">
-    </label>
-  </section>
-
-  <section class="card">
-    <label class="switch-row">
-      <span class="txt">
-        <strong data-i18n="keepTelegram"></strong>
-        <span class="note" id="keepTelegramNote"></span>
-      </span>
-      <input id="keepTelegram" type="checkbox" class="switch">
-    </label>
-  </section>
-
-  <section class="card">
-    <label class="switch-row">
-      <span class="txt">
         <strong id="whitelistTitle" data-i18n="whitelistLabel"></strong>
         <span class="note" id="whitelistHint"></span>
       </span>
       <input id="useWhitelist" type="checkbox" class="switch">
     </label>
     <textarea id="whitelist" rows="7" spellcheck="false" placeholder="example.com" aria-labelledby="whitelistTitle"></textarea>
+    <!-- One-click entries for sites people want to stay signed in to (see Sweep.SUGGESTED_SITES). -->
+    <div id="suggest" class="suggest" hidden>
+      <span class="note" data-i18n="whitelistSuggest"></span>
+    </div>
     <!-- Save belongs to the whitelist only; the switches above save as they are flipped. -->
     <footer>
       <p id="status" role="status"></p>
@@ -67,8 +51,31 @@
     </footer>
   </section>
 
+  <section class="card">
+    <label class="switch-row">
+      <span class="txt">
+        <strong data-i18n="syncEnabled"></strong>
+        <span class="note" id="syncEnabledNote"></span>
+      </span>
+      <input id="syncEnabled" type="checkbox" class="switch">
+    </label>
+    <p class="card-status" id="syncStatus" role="status"></p>
+  </section>
+
+  <section class="card">
+    <strong data-i18n="backup"></strong>
+    <p class="note" data-i18n="backupNote"></p>
+    <footer>
+      <p class="card-status" id="backupStatus" role="status"></p>
+      <button id="importBackup" type="button" class="secondary" data-i18n="btnImport"></button>
+      <button id="exportBackup" type="button" class="primary" data-i18n="btnExport"></button>
+      <input id="backupFile" type="file" accept=".json,application/json" hidden>
+    </footer>
+  </section>
+
   <script src="clean.js"></script>
   <script src="update.js"></script>
+  <script src="sync.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

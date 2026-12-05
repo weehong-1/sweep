@@ -45,7 +45,7 @@ Browsing history, download history, cache, form data, cookies, local storage, In
 KEEP WHAT MATTERS
 • Keep lists: for each kind of data, choose the sites that are never cleared. Open the magnifier on an item, switch a site on, and its history, downloads, cookies or site data stay when you clean.
 • Cookie whitelist: list the sites you trust and their cookies are left alone. The list can be switched off and on without losing it.
-• Stay signed in to WhatsApp Web and Telegram Web: their site data is skipped, so you do not have to link your phone or sign in again.
+• Stay signed in with one click: add Google, GitHub, ChatGPT, Claude, WhatsApp Web or Telegram Web to the whitelist from Settings, so cleaning does not sign you out.
 
 CLEAN AUTOMATICALLY
 Switch on "Clean automatically when the browser closes" and Sweep clears the selected items for you. A browser exits before an extension can finish, so the cleaning is completed the next time the browser starts.
@@ -54,7 +54,7 @@ CHECK FOR BROWSER UPDATES (OPTIONAL, OFF BY DEFAULT)
 If you switch it on, Sweep reads Google's public list of Chrome releases, at most once every 6 hours, and shows a badge when your Chrome is out of date. This is the only time Sweep uses the network, and it sends nothing about you.
 
 PRIVACY
-Sweep has no account, no analytics and no ads. Your settings stay on your computer. It reads your browsing history and download history for three things: to show the "has data" dot, to list the sites you can choose to keep, and to remove entries while leaving the kept sites. None of it is sent anywhere.
+Sweep has no account, no analytics and no ads. Your settings stay on your computer, unless you switch on sync, which lets Chrome carry them to your other computers through your Google account. It reads your browsing history and download history for three things: to show the "has data" dot, to list the sites you can choose to keep, and to remove entries while leaving the kept sites. None of it is sent anywhere.
 
 Available in English and Traditional Chinese, with light and dark themes.
 ```
@@ -70,7 +70,7 @@ Sweep 用一個小小的彈出視窗清除你的瀏覽資料。選時間範圍�
 保留重要的資料
 • 保留清單：每一種資料都可以選擇永遠不清除的網站。點項目上的放大鏡，打開網站的開關，清除時它的瀏覽紀錄、下載紀錄、Cookie 或網站資料就會留下來。
 • Cookie 白名單：列出你信任的網站，它們的 Cookie 不會被清除。白名單可以暫時關閉，清單不會消失。
-• 保持 WhatsApp Web 和 Telegram Web 登入：清除時跳過它們的網站資料，不用重新連結手機或重新登入。
+• 一鍵保持登入：在設定裡把 Google、GitHub、ChatGPT、Claude、WhatsApp Web 或 Telegram Web 加進白名單，清除後不用重新登入。
 
 自動清除
 打開「關閉瀏覽器時自動清除」，Sweep 會替你清除選取的項目。瀏覽器會在擴充功能完成前就結束，所以清除會在下次啟動瀏覽器時完成。
@@ -121,7 +121,7 @@ Used to remove the kinds of browsing data the user has selected in the popup, wh
 `storage`
 
 ```
-Used to save the user's settings on their own device: which kinds of data are selected, the time range, the cookie whitelist, the sites the user chose to keep for each kind of data, the on/off switches, and the time each kind of data was last cleared. Nothing is synced or sent anywhere.
+Used to save the user's settings on their own device: which kinds of data are selected, the time range, the cookie whitelist, the sites the user chose to keep for each kind of data, the on/off switches, and the time each kind of data was last cleared. If the user switches on "Sync settings to your other computers", the settings (not the clean times) are also saved in chrome.storage.sync, so Chrome syncs them through the user's Google account. Sweep sends nothing anywhere itself.
 ```
 
 `history`

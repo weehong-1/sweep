@@ -19,7 +19,11 @@ Sweep does not collect, store on any server, sell or share any information about
 
 ## What Sweep stores
 
-Sweep saves its own settings in the browser's local extension storage on your device: the kinds of data you selected, the time range, your cookie whitelist, the names of the sites you chose to keep for each kind of data, the on/off switches, the time each kind of data was last cleared, and the result of the last browser update check. These settings are not synced and never leave your device. Removing the extension removes them.
+Sweep saves its own settings in the browser's local extension storage on your device: the kinds of data you selected, the time range, your cookie whitelist, the names of the sites you chose to keep for each kind of data, the on/off switches, the time each kind of data was last cleared, and the result of the last browser update check. Removing the extension removes them.
+
+**Sync settings to your other computers** is off unless you switch it on. When it is on, Sweep also saves your settings (the kinds of data selected, the time range, the on/off switches, the cookie whitelist and the keep lists) in the browser's own sync storage. The browser then carries them to your other computers through the account you are signed in to in the browser: your Google account in Chrome, your Mozilla account in Firefox. That transfer is done by the browser under its maker's privacy policy, not by Sweep, and Sweep has no access to it. If you are not signed in to the browser, the sync storage stays on your device. The times of the last clean and the update check result are never synced.
+
+**Save to file** writes the same settings to a file you choose, and **Load from file** reads them back. Sweep does not send the file anywhere.
 
 ## Network use
 

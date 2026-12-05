@@ -14,8 +14,9 @@ It is tested in Chrome, Brave and Firefox. It should also run in Edge and other 
 - **Shows what there is to clear**: a dot marks each kind of data that has something in it.
 - **Keeps the sites you pick**: every kind of data has its own keep list. Open the magnifier on an item and switch a site on; it is left alone when you clean.
 - **Cookie whitelist**: sites whose cookies are never cleared. It can be switched off and on without losing the list.
-- **Stays signed in to WhatsApp Web and Telegram Web** (Chromium only).
+- **Stay signed in with one click**: Settings adds Google, GitHub, ChatGPT and Claude to the whitelist in one click, and WhatsApp Web and Telegram Web too (Chromium only), so cleaning does not sign you out of them.
 - **Cleans automatically** when the browser closes. A browser exits before an extension can finish, so the work is completed the next time the browser starts.
+- **Syncs your settings** to your other computers through the browser's own sync (your Google account in Chrome, your Mozilla account in Firefox), if you switch that on, so they also come back after a reinstall. A backup file saves and loads them by hand, and also moves them between browsers.
 - **Checks for a newer browser version**, if you switch that on. It is off by default and is the only feature that uses the network.
 - English and Traditional Chinese, light and dark.
 
@@ -48,7 +49,7 @@ Browsers do not give extensions the same abilities, so a few things differ.
 | Saved passwords | Ignored by the browser, so not offered | Yes |
 | Keep lists | Everything except form data | History, downloads and cookies |
 | Time range for local storage, IndexedDB and service workers | Any | "All" only |
-| Stay signed in to WhatsApp Web and Telegram Web | Yes | Not available |
+| Whitelist keeps site data as well as cookies (stays signed in to WhatsApp Web, Telegram Web) | Yes | Cookies only |
 | Update check | Chrome: any newer version. Brave: major versions only | Any newer version |
 
 Form data can only be cleared all at once in every browser, so it has no keep list.
@@ -58,12 +59,12 @@ Form data can only be cleared all at once in every browser, so it has no keep li
 | Permission | What it is used for |
 |---|---|
 | `browsingData` | Removing the data you selected. |
-| `storage` | Saving your settings on your device. |
+| `storage` | Saving your settings on your device and, if you switch sync on, in the browser's own sync storage. |
 | `history` | Showing whether there is history to clear, listing sites in a keep list, and removing history entries while leaving kept sites. |
 | `downloads` | The same three things for download records. Sweep never touches the downloaded files. |
 | `cookies` and access to all sites (Firefox, optional) | Requested only when you keep cookies for some sites, to find which sites have cookies. Cookie values are not read. |
 
-Nothing about you is collected or sent anywhere. The one network request Sweep can make is the optional update check, which reads a public list of browser releases. The full policy is in [store/privacy-policy.md](store/privacy-policy.md).
+Nothing about you is collected or sent anywhere by Sweep. If you switch sync on, the browser itself carries your settings to your other computers through your browser account. The one network request Sweep can make is the optional update check, which reads a public list of browser releases. The full policy is in [store/privacy-policy.md](store/privacy-policy.md).
 
 ## Build and test
 

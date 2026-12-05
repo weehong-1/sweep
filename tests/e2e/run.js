@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const scenario = require('./scenario');
+const syncScenario = require('./sync');
 
 const { BROWSERS, GROUPS } = require('./browsers');
 
@@ -33,21 +34,28 @@ async function runOne(name) {
     return { name, skipped: `${browser.extDir} is missing, run build.ps1 first`, results };
   }
 
-  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), `sweep-e2e-${name}-`));
-  let driver;
-  try {
-    driver = await browser.launch({ exe, extDir: browser.extDir, profileDir });
-    console.log(`\n${name}: ${driver.label}`);
-    await scenario(driver, check);
-  } catch (error) {
-    if (!driver) console.log(`\n${name}:`);
-    check('scenario ran to the end', false, error.message);
-  } finally {
-    if (driver) await driver.quit().catch(() => {});
+  // Each scenario gets a browser and a throwaway profile of its own: the main
+  // scenario ends by closing its browser, and the sync checks start from a
+  // profile that has never had sync switched on.
+  const runs = [['scenario', scenario], ['sync scenario', syncScenario]];
+  for (const [label, run] of runs) {
+    const first = run === scenario;
+    const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), `sweep-e2e-${name}-`));
+    let driver;
     try {
-      fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
-    } catch {
-      console.log(`  (could not delete ${profileDir})`);
+      driver = await browser.launch({ exe, extDir: browser.extDir, profileDir });
+      if (first) console.log(`\n${name}: ${driver.label}`);
+      await run(driver, check);
+    } catch (error) {
+      if (!driver && first) console.log(`\n${name}:`);
+      check(`${label} ran to the end`, false, error.message);
+    } finally {
+      if (driver) await driver.quit().catch(() => {});
+      try {
+        fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+      } catch {
+        console.log(`  (could not delete ${profileDir})`);
+      }
     }
   }
   return { name, skipped: '', results };

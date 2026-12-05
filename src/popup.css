@@ -391,7 +391,7 @@ h2.with-legend { display: flex; align-items: center; justify-content: space-betw
 
 .tile.off:hover { border-color: var(--line); }
 
-/* A row of equal buttons: whitelist, WhatsApp, Telegram, auto-clean, update check. */
+/* A row of equal buttons: whitelist, auto-clean, update check. */
 .quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 
 .quick button {
@@ -608,6 +608,25 @@ textarea {
   resize: vertical;
 }
 
+.suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+
+.suggest[hidden] { display: none; }
+
+.suggest .note { margin: 0; }
+
+.suggest button {
+  padding: 4px 12px;
+  font-size: 12.5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.suggest button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+
+.suggest button:disabled { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); cursor: default; }
+
 .page footer { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 
 .page footer #status { flex: 1; min-width: 0; font-size: 13px; }
@@ -615,3 +634,24 @@ textarea {
 .page footer #status:empty { display: block; }
 
 .page .primary { width: auto; padding: 9px 24px; border-radius: 10px; }
+
+.secondary {
+  padding: 9px 18px;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.secondary:hover { border-color: var(--muted); }
+
+/* Status lines of the sync and backup cards. */
+.card-status { margin: 10px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+
+.card-status:empty { display: none; }
+
+.card-status.error { color: var(--danger); }
+
+.page footer .card-status { flex: 1; min-width: 0; margin: 0; }
+
+.page footer .card-status:empty { display: block; }

@@ -36,7 +36,7 @@ const POPUP_VIEW = `(() => {
       const widths = [...document.querySelectorAll('.quick button')].map((b) => Math.round(b.getBoundingClientRect().width));
       const above = document.querySelector('.segmented').getBoundingClientRect();
       const below = document.querySelector('.tiles').getBoundingClientRect();
-      return row.top > above.bottom && row.bottom < below.top && widths.length === 5 && Math.max(...widths) - Math.min(...widths) <= 1;
+      return row.top > above.bottom && row.bottom < below.top && widths.length === 3 && Math.max(...widths) - Math.min(...widths) <= 1;
     })(),
     untranslated: [...texts, ...[...document.querySelectorAll('.quick button')].map((b) => b.title)].filter((x) => !x || /^(type_|[a-z]+[A-Z][A-Za-z]*( \(\d+\))?$)/.test(x)),
     clipped: [...document.querySelectorAll('#range span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
@@ -71,18 +71,23 @@ async function saveSettings(d, changes) {
   if ('whitelist' in changes) {
     await page.eval(`(() => { document.getElementById('whitelist').value = ${JSON.stringify(changes.whitelist)}; })()`);
   }
-  for (const key of ['autoClean', 'keepWhatsApp', 'keepTelegram']) {
+  for (const key of ['autoClean']) {
     if (!(key in changes)) continue;
     const box = await page.eval(`(() => { const b = document.getElementById('${key}'); return { checked: b.checked, disabled: b.disabled }; })()`);
     if (!box.disabled && box.checked !== changes[key]) await page.click('#' + key);
   }
-  await page.click('#save');
+  // `suggest`: hosts whose quick-add button is clicked; each click saves on its own.
+  for (const host of changes.suggest || []) {
+    await page.click(`#suggest button[data-host="${host}"]`);
+    await sleep(600);
+  }
+  if (!changes.suggest) await page.click('#save');
   await sleep(1000);
   const out = await page.eval(`(async () => ({
     status: document.getElementById('status').textContent,
     isError: document.getElementById('status').classList.contains('error'),
     whitelistSwitch: document.getElementById('useWhitelist').checked,
-    keepDisabled: ['keepWhatsApp', 'keepTelegram'].every((k) => document.getElementById(k).disabled),
+    suggest: document.getElementById('suggest').hidden ? null : [...document.querySelectorAll('#suggest button')].map((b) => ({ host: b.dataset.host, listed: b.disabled, text: b.textContent })),
     untranslated: [...document.querySelectorAll('h1 small, strong, .note, .heading, #save')].map((e) => e.textContent.trim()).filter((x) => !x || /^[a-z]+[A-Z][A-Za-z]*$/.test(x)),
     stored: await ${API}.storage.local.get(),
     permitted: await ${API}.permissions.contains(${COOKIE_PERMISSIONS}).catch(() => null),
@@ -149,8 +154,8 @@ async function scenario(d, check) {
   check('popup: every item name fits on one line beside its magnifier', view.wrapped.length === 0, view.wrapped.join(', '));
   check('popup: fits a browser popup (at most 600px tall)', view.height <= 600, `${view.height}px`);
   check('popup: badge shows how many items are selected', view.count === String(view.tiles.filter((t) => t.checked).length), view.count);
-  check('popup: whitelist, WhatsApp, Telegram, auto-clean and update buttons form one row of five equal buttons under the time range', Object.keys(view.quick).join() === 'whitelist,keepWhatsApp,keepTelegram,autoClean,updateCheck' && view.quickFits, JSON.stringify(view.quick));
-  check('popup: the five buttons start off', Object.values(view.quick).every((q) => !q.on));
+  check('popup: whitelist, auto-clean and update buttons form one row of three equal buttons under the time range', Object.keys(view.quick).join() === 'whitelist,autoClean,updateCheck' && view.quickFits, JSON.stringify(view.quick));
+  check('popup: the three buttons start off', Object.values(view.quick).every((q) => !q.on));
   check('popup: Clean with the default selection finishes', Boolean(result?.done), result?.status);
   check('popup: a spinner turns on the Clean button while it works', result?.sawSpinner === true);
 
@@ -426,12 +431,27 @@ async function scenario(d, check) {
   // ---------- 6. Stay signed in to WhatsApp Web / Telegram Web ----------
   const WA = 'web.whatsapp.com';
   const TG = 'web.telegram.org';
+  // The switches of 1.0.2 and earlier, as an old install left them in storage.
+  const plantLegacy = async (values) => {
+    const page = await d.openExt('options.html');
+    await page.eval(`${API}.storage.local.set(${JSON.stringify(values)})`);
+    await page.close();
+    const reopened = await d.openExt('options.html');
+    await sleep(800);
+    const state = await reopened.eval(`(async () => ({ stored: await ${API}.storage.local.get(), box: document.getElementById('whitelist').value }))()`);
+    await reopened.close();
+    return state;
+  };
   if (d.isFirefox) {
-    saved = await saveSettings(d, { keepWhatsApp: true, keepTelegram: true });
-    ({ view } = await usePopup(d, { run: false }));
-    const buttons = [view.quick.keepWhatsApp, view.quick.keepTelegram];
-    check('stay signed in: both options disabled in Firefox (settings and popup), never stored as on',
-      saved.keepDisabled && saved.stored.keepWhatsApp !== true && saved.stored.keepTelegram !== true && buttons.every((q) => q.disabled && !q.on));
+    saved = await saveSettings(d, { suggest: ['github.com'] });
+    check('stay signed in: Firefox offers the cookie sign-ins only, not WhatsApp / Telegram (its whitelist covers cookies only)',
+      saved.suggest?.map((b) => b.host).join() === 'google.com,github.com,chatgpt.com,claude.ai', JSON.stringify(saved.suggest));
+    check('stay signed in: a quick-add button adds its host and switches the whitelist on in Firefox',
+      JSON.stringify(saved.stored.whitelist) === '["github.com"]' && saved.stored.useWhitelist === true, JSON.stringify(saved.stored.whitelist));
+    await saveSettings(d, { whitelist: '' });
+    const legacy = await plantLegacy({ keepWhatsApp: true, keepTelegram: false, whitelist: [], useWhitelist: false });
+    check('migration: Firefox drops the old switches without adding anything',
+      !('keepWhatsApp' in legacy.stored) && !('keepTelegram' in legacy.stored) && legacy.stored.whitelist.length === 0, JSON.stringify(legacy.stored));
   } else {
     const siteState = async (host) => {
       const storage = await storageOf(d, host);
@@ -441,12 +461,17 @@ async function scenario(d, check) {
     const allKept = (state) => hasStorage(state) && state.cookies === 2;
     const allGone = (state) => noStorage(state) && state.cookies === 0;
 
-    // Both on, switched from the popup buttons.
+    // Both added with the quick-add buttons under the whitelist.
     await seed(d, [WA, TG, 'tracker.test']);
-    ({ view, result } = await usePopup(d, { toggle: ['keepWhatsApp', 'keepTelegram'] }));
-    saved = await saveSettings(d, {});
-    check('stay signed in: both switched on from the popup buttons and stored', saved.stored.keepWhatsApp === true && saved.stored.keepTelegram === true);
-    check('stay signed in: both popup buttons are lit', view.quick.keepWhatsApp.on && view.quick.keepTelegram.on, JSON.stringify(view.quick));
+    saved = await saveSettings(d, { suggest: [WA, TG] });
+    check('stay signed in: the quick-add buttons put both hosts in the whitelist and switch it on',
+      JSON.stringify(saved.stored.whitelist) === JSON.stringify([WA, TG]) && saved.stored.useWhitelist === true && !saved.isError, JSON.stringify(saved.stored.whitelist));
+    check('stay signed in: Chromium offers Google, GitHub, ChatGPT, Claude, WhatsApp Web and Telegram Web',
+      saved.suggest?.map((b) => b.host).join() === 'google.com,github.com,chatgpt.com,claude.ai,web.whatsapp.com,web.telegram.org', JSON.stringify(saved.suggest));
+    check('stay signed in: only the two clicked buttons show as listed',
+      saved.suggest?.every((b) => b.listed === [WA, TG].includes(b.host) && b.text.startsWith(b.listed ? '✓' : '+')), JSON.stringify(saved.suggest));
+    ({ view, result } = await usePopup(d));
+    check('stay signed in: the popup whitelist button counts them', view.quick.whitelist.on && view.quick.whitelist.count === '2', JSON.stringify(view.quick.whitelist));
     let wa = await siteState(WA);
     let tg = await siteState(TG);
     tracker = await siteState('tracker.test');
@@ -454,18 +479,32 @@ async function scenario(d, check) {
     check('Telegram on: cookies, local storage and IndexedDB all kept', allKept(tg), JSON.stringify(tg));
     check('both on: other sites still fully cleared', allGone(tracker), JSON.stringify(tracker));
 
-    // Only Telegram on: the two options are independent.
-    await saveSettings(d, { keepWhatsApp: false });
+    // WhatsApp taken off the list by hand: the two entries are independent.
+    saved = await saveSettings(d, { whitelist: TG });
+    check('stay signed in: removing a host lets its quick-add button be used again', saved.suggest?.find((b) => b.host === WA)?.listed === false, JSON.stringify(saved.suggest));
     ({ result } = await usePopup(d));
     wa = await siteState(WA);
     tg = await siteState(TG);
-    check('WhatsApp off, Telegram on: WhatsApp cleared, Telegram still kept', Boolean(result?.done) && allGone(wa) && allKept(tg), JSON.stringify({ wa, tg }));
+    check('WhatsApp removed, Telegram listed: WhatsApp cleared, Telegram still kept', Boolean(result?.done) && allGone(wa) && allKept(tg), JSON.stringify({ wa, tg }));
 
-    // Both off.
-    await saveSettings(d, { keepTelegram: false });
-    ({ result } = await usePopup(d));
+    // The whitelist switched off from the popup.
+    await seed(d, [TG]);
+    ({ result } = await usePopup(d, { toggle: 'whitelist' }));
     tg = await siteState(TG);
-    check('Telegram off: cleared like any other site', Boolean(result?.done) && allGone(tg), JSON.stringify(tg));
+    check('whitelist off: Telegram cleared like any other site', Boolean(result?.done) && allGone(tg), JSON.stringify(tg));
+    await saveSettings(d, { whitelist: '' });
+
+    // An install upgraded from 1.0.2 with the WhatsApp switch on.
+    let legacy = await plantLegacy({ keepWhatsApp: true, keepTelegram: false, whitelist: [], useWhitelist: false });
+    check('migration: an old WhatsApp switch becomes a whitelist entry, switched on, and the old keys are gone',
+      JSON.stringify(legacy.stored.whitelist) === JSON.stringify([WA]) && legacy.stored.useWhitelist === true && !('keepWhatsApp' in legacy.stored) && !('keepTelegram' in legacy.stored) && legacy.box === WA,
+      JSON.stringify(legacy));
+    // A list the user had switched off stays off: switching it on would spare their other sites.
+    legacy = await plantLegacy({ keepTelegram: true, whitelist: ['keep.test'], useWhitelist: false });
+    check('migration: an old switch joins a switched-off list without switching it on',
+      JSON.stringify(legacy.stored.whitelist) === JSON.stringify(['keep.test', TG]) && legacy.stored.useWhitelist === false && !('keepTelegram' in legacy.stored),
+      JSON.stringify(legacy.stored));
+    await saveSettings(d, { whitelist: '' });
   }
 
   // ---------- 6b. Popup buttons and settings switches stay in sync ----------

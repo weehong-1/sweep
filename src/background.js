@@ -1,10 +1,13 @@
 'use strict';
 
-// Chromium runs this file as a service worker and must pull in clean.js itself.
-// Firefox runs it as an event page and lists clean.js in the manifest instead.
-if (typeof importScripts === 'function') importScripts('clean.js');
+// Chromium runs this file as a service worker and must pull in clean.js and
+// sync.js itself. Firefox runs it as an event page and lists them in the manifest.
+if (typeof importScripts === 'function') importScripts('clean.js', 'sync.js');
 
 const { api } = Sweep;
+
+// Copies settings to and from the browser's sync when the user switched it on.
+SweepSync.listen();
 
 // Extensions get no reliable "browser is closing" event, so auto-clean runs
 // twice: a best-effort pass when the last window closes (the browser may exit
