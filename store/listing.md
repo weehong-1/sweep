@@ -8,7 +8,7 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `sweep-chromium-1.0.0.zip` | 上傳用的擴充功能套件。用 `..\package-chromium.ps1` 重新產生 |
+| `sweep-chromium-<版本>.zip` | 上傳用的擴充功能套件（目前是 1.0.3）。用 `..\package-chromium.ps1` 重新產生 |
 | `images\en\1-popup.png`、`2-settings.png`、`3-dark.png` | 英文截圖，1280×800 |
 | `images\zh_TW\1-popup.png`、`2-settings.png`、`3-dark.png` | 繁體中文截圖，1280×800 |
 | `images\en\promo-small-440x280.png`、`images\zh_TW\promo-small-440x280.png` | 小型宣傳圖，440×280（選填） |
@@ -28,7 +28,7 @@
 
 ## 1. Package（套件）
 
-按 **New item**，上傳 `sweep-chromium-1.0.0.zip`。
+按 **New item**，上傳 `sweep-chromium-1.0.3.zip`（先執行 `..\package-chromium.ps1` 產生）。
 
 ## 2. Store listing（商店資訊）
 
@@ -79,7 +79,7 @@ Sweep 用一個小小的彈出視窗清除你的瀏覽資料。選時間範圍�
 打開之後，Sweep 會讀取 Google 公開的 Chrome 版本清單（最多每 6 小時一次），你的 Chrome 過舊時顯示徽章。這是 Sweep 唯一會連網的時候，不會傳送任何關於你的資料。
 
 隱私
-Sweep 沒有帳號、沒有分析追蹤、沒有廣告，設定只存在你的電腦上。它讀取瀏覽紀錄和下載紀錄有三個用途：顯示「有資料可清除」的圓點、列出你可以選擇保留的網站、在清除時留下保留的網站。這些資料不會傳送到任何地方。
+Sweep 沒有帳號、沒有分析追蹤、沒有廣告，設定只存在你的電腦上；打開同步後，Chrome 會透過你的 Google 帳號把設定帶到你的其他電腦。它讀取瀏覽紀錄和下載紀錄有三個用途：顯示「有資料可清除」的圓點、列出你可以選擇保留的網站、在清除時留下保留的網站。這些資料不會傳送到任何地方。
 
 提供英文和繁體中文介面，支援淺色與深色主題。
 ```

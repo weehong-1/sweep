@@ -10,5 +10,17 @@ $store = Join-Path $root 'store'
 New-Item -ItemType Directory -Force $store | Out-Null
 $zip = Join-Path $store "sweep-chromium-$version.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $dist '*') -DestinationPath $zip
+# Not Compress-Archive: in Windows PowerShell 5.1 it stores paths with
+# backslashes (icons\16.png), which breaks the zip format and can make the store
+# reject the package or miss files in folders. Write forward slashes ourselves.
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$archive = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
+try {
+    Get-ChildItem $dist -Recurse -File | ForEach-Object {
+        $name = $_.FullName.Substring($dist.Length + 1).Replace('\', '/')
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, $name, 'Optimal') | Out-Null
+    }
+} finally {
+    $archive.Dispose()
+}
 "Packed $zip ($([math]::Round((Get-Item $zip).Length / 1KB, 1)) KB)"

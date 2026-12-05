@@ -26,7 +26,9 @@ It is tested in Chrome, Brave and Firefox. It should also run in Edge and other 
 
 ### Chrome, Brave and other Chromium browsers
 
-A Chrome Web Store listing is being prepared. Until it is live, load it from source:
+Install Sweep from the [Chrome Web Store](https://chromewebstore.google.com/detail/lehehkokgncjndplpdnakdlbpfplodbc). It works in Brave and other Chromium browsers too.
+
+To run it from source instead:
 
 1. Run `.\build.ps1`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
