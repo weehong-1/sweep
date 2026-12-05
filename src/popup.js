@@ -380,7 +380,8 @@ function renderTypes() {
 
 function renderQuick() {
   quick.textContent = '';
-  const add = ({ key, iconName, label, on, disabled = false, count = 0, alert = false, onClick }) => {
+  // `label` is the full name (tooltip and screen readers); `short` is shown beside the icon.
+  const add = ({ key, iconName, label, short, on, disabled = false, count = 0, alert = false, onClick }) => {
     const button = el('button', on ? 'on' : '');
     button.type = 'button';
     button.dataset.key = key;
@@ -388,7 +389,7 @@ function renderQuick() {
     button.disabled = disabled;
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', String(on));
-    button.append(icon(iconName));
+    button.append(icon(iconName), el('span', 'lbl', short));
     if (alert) button.append(el('span', 'n alert', '1'));
     else if (count) button.append(el('span', 'n', String(count)));
     button.addEventListener('click', onClick);
@@ -406,6 +407,7 @@ function renderQuick() {
     key: 'whitelist',
     iconName: 'shield',
     label: `${t('whitelistLabel')} (${extras.whitelist.length})`,
+    short: t('quickWhitelist'),
     on: extras.useWhitelist,
     count: extras.useWhitelist ? extras.whitelist.length : 0,
     onClick: async () => {
@@ -417,6 +419,7 @@ function renderQuick() {
     key: 'autoClean',
     iconName: 'repeat',
     label: t('autoClean'),
+    short: t('quickAutoClean'),
     on: extras.autoClean,
     onClick: toggle('autoClean'),
   });
@@ -425,6 +428,7 @@ function renderQuick() {
     key: 'updateCheck',
     iconName: 'update',
     label: t(updateSupported ? 'updateCheck' : 'updateNoteUnsupported'),
+    short: t('quickUpdate'),
     on: extras.updateCheck,
     disabled: !updateSupported,
     alert: extras.updateCheck && Boolean(update?.available),
