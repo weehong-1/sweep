@@ -6,7 +6,7 @@ Last updated 5 December 2026. Version 1.0.3 is the current build for both stores
 
 | Store | State |
 |---|---|
-| Chrome Web Store | 1.0.3 submitted for review on 5 December. Publishes automatically once approved. Nothing to do until Google replies. |
+| Chrome Web Store | 1.0.3 rejected on 6 December for keyword spam (Yellow Argon): both descriptions listed six site names. Fixed in `store\listing.md`; paste the new descriptions into the dashboard and resubmit. The package is unchanged. |
 | Firefox Add-ons (AMO) | On hold. Build is ready and linted; not submitted yet. The Firefox screenshots are out of date. |
 
 ## Chrome Web Store
@@ -23,7 +23,9 @@ What was sent with 1.0.3:
 
 The old promo video (`zHTU9PsyMd4`) is no longer linked from the store and can be removed from YouTube when convenient.
 
-If Google rejects it, the most likely question is single purpose (the update check), as noted in `store\listing.md`.
+**Rejected 6 December (keyword spam).** Google flagged the "Stay signed in" bullet in the English and Chinese (Taiwan) descriptions for naming Google, GitHub, ChatGPT, Claude, WhatsApp Web and Telegram Web. Both bullets now say "common sign-in sites" instead. To resubmit: on the dashboard's Store listing tab, replace the English and the Chinese (Taiwan) descriptions with the ones in `store\listing.md`, save, and press Submit for review. The same 1.0.3 zip can stay, since the description is not part of the package. The screenshots also show the quick buttons, but Google flagged only the description text.
+
+If it is rejected again, the next most likely question is single purpose (the update check), as noted in `store\listing.md`.
 
 ## Firefox Add-ons: what is left
 

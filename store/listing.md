@@ -47,7 +47,7 @@ Browsing history, download history, cache, form data, cookies, local storage, In
 KEEP WHAT MATTERS
 • Keep lists: for each kind of data, choose the sites that are never cleared. Open the magnifier on an item, switch a site on, and its history, downloads, cookies or site data stay when you clean.
 • Cookie whitelist: list the sites you trust and their cookies are left alone. The list can be switched off and on without losing it.
-• Stay signed in with one click: add Google, GitHub, ChatGPT, Claude, WhatsApp Web or Telegram Web to the whitelist from Settings, so cleaning does not sign you out.
+• Stay signed in with one click: Settings has quick buttons that add common sign-in sites to the whitelist, so cleaning does not sign you out of them.
 
 CLEAN AUTOMATICALLY
 Switch on "Clean automatically when the browser closes" and Sweep clears the selected items for you. A browser exits before an extension can finish, so the cleaning is completed the next time the browser starts.
@@ -72,7 +72,7 @@ Sweep 用一個小小的彈出視窗清除你的瀏覽資料。選時間範圍�
 保留重要的資料
 • 保留清單：每一種資料都可以選擇永遠不清除的網站。點項目上的放大鏡，打開網站的開關，清除時它的瀏覽紀錄、下載紀錄、Cookie 或網站資料就會留下來。
 • Cookie 白名單：列出你信任的網站，它們的 Cookie 不會被清除。白名單可以暫時關閉，清單不會消失。
-• 一鍵保持登入：在設定裡把 Google、GitHub、ChatGPT、Claude、WhatsApp Web 或 Telegram Web 加進白名單，清除後不用重新登入。
+• 一鍵保持登入：設定裡有快速按鈕，一鍵把常用的登入網站加進白名單，清除後不用重新登入。
 
 自動清除
 打開「關閉瀏覽器時自動清除」，Sweep 會替你清除選取的項目。瀏覽器會在擴充功能完成前就結束，所以清除會在下次啟動瀏覽器時完成。
@@ -163,6 +163,7 @@ Used for three things, all on the user's own device. (1) To check whether the do
 
 ## 可能被審核問到的地方
 
+- **關鍵字濫用（Keyword spam，Yellow Argon）**：說明裡不要列出一串網站或品牌名稱。1.0.3 第一次送審就因為「Google、GitHub、ChatGPT、Claude、WhatsApp Web 或 Telegram Web」這一行被退件（英文和繁體中文都被點名），之後改成「常用的登入網站」。
 - **單一用途**：商店要求每個擴充功能只有一個明確的用途。「檢查瀏覽器更新」和「清除瀏覽資料」不是同一件事，審核人員有可能提出疑問。如果因此被退件，把更新檢查從上架的版本拿掉是最直接的解法。
 - **`history` 權限**：這是敏感權限，審核會比較仔細。上面的用途說明已經寫明三個用途都只在本機進行：判斷要不要顯示圓點、在保留清單裡列出網站名稱、清除時留下保留的網站。
 - **公開後會顯示的個人資訊**：商店頁面會公開顯示發布者名稱和聯絡用的電子郵件。不想用私人信箱的話，先在後台的 Settings 換成另一個信箱。
