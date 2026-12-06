@@ -51,5 +51,5 @@ The add-on ID `sweep@personal.local` (in `manifest.firefox.json`) becomes perman
 
 - Git pushes go to GitHub only, through the `toy.github.com` SSH alias (account weehong-1). The default `github.com` key signs in as an account that cannot push here.
 - Commits need the identity passed explicitly, because none is set globally: `git -c user.name="Vernon Wee Hong KOH" -c user.email="261549452+weehong@users.noreply.github.com" commit ...`
-- Claude in Chrome cannot script the Chrome Web Store dashboard (Chrome blocks every extension there). The Claude desktop app's built-in browser can, but it cannot open the file picker and blocks public pages from reading `localhost`, so file uploads (screenshots, videos, zips) have to be dragged in by hand.
+- Neither Claude browser can drive the Chrome Web Store dashboard: Claude in Chrome is blocked there (Chrome blocks every extension on the store), and since 6 December the desktop app's built-in browser refuses to load `chrome.google.com` at all ("only works in a full browser"). Dashboard changes have to be made by hand.
 - Store images and the promo video are regenerated from the current build with `.\tools\make-store-images.ps1` and `.\tools\make-promo-video.ps1`. A new video has to be uploaded to YouTube again and its link updated in the dashboard.
